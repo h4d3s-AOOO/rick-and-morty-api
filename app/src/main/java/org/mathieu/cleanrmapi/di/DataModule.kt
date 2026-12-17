@@ -47,6 +47,6 @@ val dataModule = module {
 
     single { LocationApi(get()) }
 
-    single<CharacterRepository> { CharacterRepositoryImpl(get(), get(), get()) }
+    single<CharacterRepository> { CharacterRepositoryImpl(get(), get(), get(), get()) }
 
 }

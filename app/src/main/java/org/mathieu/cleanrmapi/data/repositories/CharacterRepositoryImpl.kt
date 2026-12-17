@@ -12,6 +12,7 @@ import org.mathieu.cleanrmapi.data.local.objects.CharacterEntity
 import org.mathieu.cleanrmapi.data.local.objects.toEntity
 import org.mathieu.cleanrmapi.data.local.objects.toModel
 import org.mathieu.cleanrmapi.data.remote.CharacterApi
+import org.mathieu.cleanrmapi.data.remote.LocationApi
 import org.mathieu.cleanrmapi.data.remote.responses.CharacterResponse
 import org.mathieu.cleanrmapi.domain.models.character.Character
 import org.mathieu.cleanrmapi.domain.repositories.CharacterRepository
@@ -26,7 +27,8 @@ private val Context.dataStore by preferencesDataStore(
 internal class CharacterRepositoryImpl(
     private val context: Context,
     private val characterApi: CharacterApi,
-    private val characterDao: CharacterDao
+    private val characterDao: CharacterDao,
+    private val locationApi: LocationApi
 ) : CharacterRepository {
 
     override suspend fun getCharacters(): Flow<List<Character>> =
@@ -85,9 +87,11 @@ internal class CharacterRepositoryImpl(
      * @throws Exception If the character cannot be found both locally and via the API.
      */
     override suspend fun getCharacter(id: Int): Character =
-        characterDao.getCharacter(id)?.toModel()
+        characterDao.getCharacter(id)?.takeIf { it.locationType.isNotEmpty() }?.toModel()
             ?: characterApi.getCharacter(id = id)?.let { response ->
-                val obj = response.toEntity()
+                val locationId = tryOrNull { response.location.url.split("/").last().toInt() }
+                val locationDetails = locationId?.let { locationApi.getLocation(it) }
+                val obj = response.toEntity(locationDetails)
                 characterDao.insert(obj)
                 obj.toModel()
             }
