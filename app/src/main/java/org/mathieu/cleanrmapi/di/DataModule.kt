@@ -8,6 +8,7 @@ import org.koin.dsl.module
 import org.mathieu.cleanrmapi.data.local.CharacterDao
 import org.mathieu.cleanrmapi.data.local.CharacterDatabase
 import org.mathieu.cleanrmapi.data.remote.CharacterApi
+import org.mathieu.cleanrmapi.data.remote.LocationApi
 import org.mathieu.cleanrmapi.data.remote.createHttpClient
 import org.mathieu.cleanrmapi.data.repositories.CharacterRepositoryImpl
 import org.mathieu.cleanrmapi.domain.repositories.CharacterRepository
@@ -43,6 +44,8 @@ val dataModule = module {
     single { get<CharacterDatabase>().characterDao() }
 
     single { CharacterApi(get()) }
+
+    single { LocationApi(get()) }
 
     single<CharacterRepository> { CharacterRepositoryImpl(get(), get(), get()) }
 

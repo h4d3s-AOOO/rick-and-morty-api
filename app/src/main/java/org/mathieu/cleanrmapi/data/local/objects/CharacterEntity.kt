@@ -4,10 +4,13 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import org.mathieu.cleanrmapi.data.local.CharacterDatabase
 import org.mathieu.cleanrmapi.data.remote.responses.CharacterResponse
+import org.mathieu.cleanrmapi.data.remote.responses.LocationResponse
 import org.mathieu.cleanrmapi.data.repositories.tryOrNull
 import org.mathieu.cleanrmapi.domain.models.character.Character
 import org.mathieu.cleanrmapi.domain.models.character.CharacterGender
 import org.mathieu.cleanrmapi.domain.models.character.CharacterStatus
+import org.mathieu.cleanrmapi.domain.models.location.LocationPreview
+
 
 /**
  * Room entity of a character stored in the local database.
@@ -27,6 +30,8 @@ import org.mathieu.cleanrmapi.domain.models.character.CharacterStatus
  * @property originId The origin location id.
  * @property locationName The current location name.
  * @property locationId The current location id.
+ * @property locationType The type or category of the location.
+ * @property locationDimension The specific dimension or universe where this location exists.
  * @property image URL pointing to the character's avatar image.
  * @property created Timestamp indicating when the character entity was created in the database.
  */
@@ -43,6 +48,8 @@ class CharacterEntity(
     val originId: Int,
     val locationName: String,
     val locationId: Int,
+    val locationType: String,
+    val locationDimension: String,
     val image: String,
     val created: String
 )
@@ -53,7 +60,7 @@ class CharacterEntity(
  * Field values are carried over exactly as the former `CharacterResponse.toRealmObject()`
  * did, including the `originId` / `locationId` fallbacks (`tryOrNull { ...url.split("/").last().toInt() } ?: -1`).
  */
-internal fun CharacterResponse.toEntity() = CharacterEntity(
+internal fun CharacterResponse.toEntity(locationDetails: LocationResponse? = null) = CharacterEntity(
     id = id,
     name = name,
     status = status,
@@ -64,6 +71,8 @@ internal fun CharacterResponse.toEntity() = CharacterEntity(
     originId = tryOrNull { origin.url.split("/").last().toInt() } ?: -1,
     locationName = location.name,
     locationId = tryOrNull { location.url.split("/").last().toInt() } ?: -1,
+    locationType = locationDetails?.type ?:"",
+    locationDimension = locationDetails?.dimension ?:"",
     image = image,
     created = created
 )
@@ -83,6 +92,11 @@ internal fun CharacterEntity.toModel() = Character(
     type = type,
     gender = tryOrNull { CharacterGender.valueOf(gender) } ?: CharacterGender.Unknown,
     origin = originName to originId,
-    location = locationName to locationId,
+    location = LocationPreview(
+        id = locationId,
+        name = locationName,
+        type = locationType,
+        dimension = locationDimension
+    ),
     avatarUrl = image
 )
