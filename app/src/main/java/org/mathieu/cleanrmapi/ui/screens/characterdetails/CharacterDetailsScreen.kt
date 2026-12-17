@@ -164,6 +164,7 @@ private fun CharacterDetailsContent(
                     Spacer(modifier = Modifier.height(12.dp))
 
                     Text(text = state.name)
+                    state.location?.let {LocationCard(location = it, onClick = { }) }
                 }
 
 
